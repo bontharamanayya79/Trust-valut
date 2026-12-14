@@ -6,7 +6,7 @@ Secure document sharing. Python 3.8+ standard library only: no pip install, no b
     python3 server.py        # http://localhost:8000
     python3 test_guarantees.py   # attacks a throwaway copy and checks G1-G5
 
-The first account that signs up becomes admin (or set ADMIN_EMAIL).
+When `ADMIN_EMAIL` is set, only that address becomes admin. If it is unset, the first account becomes admin.
 
 ## Deploy
 - Docker: `docker build -t trustvault . && docker run -p 8000:8000 -v tv-data:/data trustvault`

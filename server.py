@@ -437,7 +437,8 @@ def signup(h, _):
     with tx():
         if DB.execute("SELECT 1 FROM users WHERE email=?", (email,)).fetchone():
             return h.err(409, "An account with this email already exists")
-        admin = 1 if (DB.execute("SELECT COUNT(*) c FROM users").fetchone()["c"] == 0 or email == ADMIN_EMAIL) else 0
+        user_count = DB.execute("SELECT COUNT(*) c FROM users").fetchone()["c"]
+        admin = int(email == ADMIN_EMAIL or (not ADMIN_EMAIL and user_count == 0))
         uid = DB.execute("INSERT INTO users(email,name,pw_hash,is_admin,created_at) VALUES(?,?,?,?,?)", (email, name, ph, admin, now())).lastrowid
         u = {"id": uid, "email": email, "name": name, "is_admin": admin}
         audit(u, "signup", None, "", h.ip())

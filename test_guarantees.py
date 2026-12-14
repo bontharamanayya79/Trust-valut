@@ -2,7 +2,7 @@
 import http.cookiejar, json, os, subprocess, sys, tempfile, time, urllib.request, urllib.error, sqlite3
 
 PORT, DATA = 8911, tempfile.mkdtemp()
-env = dict(os.environ, PORT=str(PORT), DATA_DIR=DATA, HOST="127.0.0.1")
+env = dict(os.environ, PORT=str(PORT), DATA_DIR=DATA, HOST="127.0.0.1", ADMIN_EMAIL="alice@x.com")
 srv = subprocess.Popen([sys.executable, "server.py"], env=env, stdout=subprocess.DEVNULL)
 BASE = "http://127.0.0.1:%d" % PORT
 for _ in range(50):
@@ -30,6 +30,11 @@ def check(name, cond):
     global ok; ok &= bool(cond); print(("PASS " if cond else "FAIL ") + name)
 
 try:
+    first = C()
+    s, _ = first.call("POST", "/api/signup", {"name": "first", "email": "first@x.com", "password": "password123"})
+    s_me, m = first.call("GET", "/api/me")
+    check("configured ADMIN_EMAIL prevents the first registrant from becoming admin",
+          s == 201 and s_me == 200 and not m["is_admin"])
     alice, bob, eve = C(), C(), C()
     for c, n in ((alice, "alice"), (bob, "bob"), (eve, "eve")):
         s, _ = c.call("POST", "/api/signup", {"name": n, "email": n + "@x.com", "password": "password123"}); assert s == 201
