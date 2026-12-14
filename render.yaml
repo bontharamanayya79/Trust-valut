@@ -2,7 +2,7 @@ services:
   - type: web
     name: trustvault
     runtime: docker
-    plan: starter
+    plan: free
     dockerfilePath: ./Dockerfile
     healthCheckPath: /healthz
     envVars:
@@ -12,7 +12,3 @@ services:
         value: "1"
       - key: ADMIN_EMAIL
         sync: false
-    disk:
-      name: trustvault-data
-      mountPath: /data
-      sizeGB: 1
